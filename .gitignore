@@ -1,0 +1,8 @@
+# Local database (each computer keeps its own results)
+keyword.db
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

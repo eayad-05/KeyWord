@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-size="m">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KeyWord: a typing test that helps beginners improve</title>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/AtkinsonHyperlegibleMono.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/AtkinsonHyperlegibleNext.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the test</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <p class="brand" aria-label="KeyWord"><span class="brand-key" aria-hidden="true">K</span><span aria-hidden="true">eyWord</span></p>
+      <nav class="nav" aria-label="Main">
+        <button type="button" class="nav-link" data-nav="test" aria-current="page">Test</button>
+        <button type="button" class="nav-link" data-nav="history">History</button>
+        <button type="button" class="nav-link" data-nav="settings">Settings</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <p id="server-banner" class="banner" role="alert" hidden></p>
+
+    <!-- ===================== Test ===================== -->
+    <section id="screen-test" class="screen" aria-labelledby="goal-text">
+      <div class="test-head">
+        <div>
+          <p class="mode-label" id="mode-label">Goal test</p>
+          <h1 class="goal" id="goal-text">Getting your goal ready</h1>
+        </div>
+        <label class="switch">
+          <input type="checkbox" class="calm-toggle" id="calm-quick">
+          <span class="switch-track" aria-hidden="true"></span>
+          <span class="switch-text">Calm mode</span>
+        </label>
+      </div>
+
+      <div class="meters">
+        <div class="meter">
+          <div class="meter-label"><span>Words</span><span class="count" id="words-count">0 of 15</span></div>
+          <div class="bar" id="words-bar" role="progressbar" aria-label="Words typed" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0">
+            <span class="bar-fill words-fill" id="words-fill"></span>
+          </div>
+        </div>
+        <div class="meter">
+          <div class="meter-label"><span>Time left</span><span class="count calm-hide" id="time-count">30 s</span></div>
+          <div class="bar time-bar" id="time-bar" role="progressbar" aria-label="Time left" aria-valuemin="0" aria-valuemax="30" aria-valuenow="30">
+            <span class="bar-fill time-fill" id="time-fill"></span>
+          </div>
+        </div>
+        <div class="speed calm-hide">
+          <span class="meter-label-text">Speed</span>
+          <span class="speed-value" id="live-speed">0 wpm</span>
+        </div>
+      </div>
+
+      <div class="typing-box" id="typing-box">
+        <div class="words" id="words" aria-hidden="true"></div>
+        <input id="typing-input" class="typing-input" type="text" autocomplete="off"
+               autocapitalize="off" autocorrect="off" spellcheck="false"
+               aria-label="Typing area. Type the words shown on screen.">
+        <p class="focus-hint" aria-hidden="true">Click here to keep typing</p>
+      </div>
+
+      <div class="test-foot">
+        <p class="hint" id="start-hint">Start typing to begin. The timer starts with your first key.</p>
+        <p class="caps-warning" id="caps-warning" role="status" hidden>Caps Lock is on</p>
+        <button type="button" class="btn btn-quiet" id="restart-btn">Restart <kbd>Esc</kbd></button>
+      </div>
+    </section>
+
+    <!-- ===================== Results ===================== -->
+    <section id="screen-results" class="screen" aria-labelledby="result-title" hidden>
+      <p class="mode-label" id="result-mode">Goal test</p>
+      <h1 class="result-title" id="result-title" tabindex="-1">Goal reached!</h1>
+      <p class="result-summary" id="result-summary"></p>
+
+      <dl class="stats">
+        <div class="stat">
+          <dt>Speed</dt>
+          <dd><span class="stat-value" id="stat-wpm">0</span><span class="stat-unit">words per minute</span></dd>
+        </div>
+        <div class="stat">
+          <dt>Accuracy</dt>
+          <dd><span class="stat-value" id="stat-accuracy">0%</span><span class="stat-unit">of keys right</span></dd>
+        </div>
+        <div class="stat">
+          <dt id="stat-compare-label">Compared with your average</dt>
+          <dd><span class="stat-value" id="stat-compare">First test</span><span class="stat-unit" id="stat-compare-unit"></span></dd>
+        </div>
+      </dl>
+
+      <p class="tip"><strong>Tip:</strong> <span id="tip-text"></span></p>
+
+      <section class="keyboard-panel" aria-labelledby="keyboard-title">
+        <h2 id="keyboard-title">Keys you missed</h2>
+        <p class="help" id="keyboard-help"></p>
+        <div class="keyboard" id="keyboard"></div>
+      </section>
+
+      <p class="next-goal" id="next-goal"></p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="next-btn"><span id="next-btn-text">Next test</span> <kbd>Enter</kbd></button>
+        <button type="button" class="btn btn-quiet" id="results-history-btn">See my history</button>
+      </div>
+      <p class="save-note" id="save-note" role="status" hidden></p>
+    </section>
+
+    <!-- ===================== History ===================== -->
+    <section id="screen-history" class="screen" aria-labelledby="history-title" hidden>
+      <h1 class="screen-title" id="history-title" tabindex="-1">History</h1>
+      <p class="history-message" id="history-message" role="status" hidden></p>
+
+      <div class="empty" id="history-empty" hidden>
+        <p>No tests yet. Your speed and goals will show up here after your first test.</p>
+        <button type="button" class="btn btn-primary" id="history-start-btn">Take a test</button>
+      </div>
+
+      <div id="history-content">
+        <dl class="summary" id="history-summary"></dl>
+
+        <div class="chart-panel" id="history-chart"></div>
+
+        <h2 class="table-title">All results</h2>
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th scope="col">When</th>
+                <th scope="col">Test</th>
+                <th scope="col">Goal</th>
+                <th scope="col">Result</th>
+                <th scope="col" class="num">Speed</th>
+                <th scope="col" class="num">Accuracy</th>
+              </tr>
+            </thead>
+            <tbody id="history-rows"></tbody>
+          </table>
+        </div>
+
+        <div class="history-actions">
+          <button type="button" class="btn btn-danger" id="clear-btn">Clear history</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Settings ===================== -->
+    <section id="screen-settings" class="screen" aria-labelledby="settings-title" hidden>
+      <h1 class="screen-title" id="settings-title" tabindex="-1">Settings</h1>
+      <p class="lede">Changes apply straight away and are remembered on this computer.</p>
+
+      <fieldset class="setting">
+        <legend>Text size</legend>
+        <div class="segmented">
+          <label><input type="radio" name="size" value="s"><span>Small</span></label>
+          <label><input type="radio" name="size" value="m"><span>Medium</span></label>
+          <label><input type="radio" name="size" value="l"><span>Large</span></label>
+          <label><input type="radio" name="size" value="xl"><span>Extra large</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="setting">
+        <legend>Colours</legend>
+        <div class="segmented">
+          <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+          <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+          <label><input type="radio" name="theme" value="contrast"><span>High contrast</span></label>
+        </div>
+      </fieldset>
+
+      <div class="setting">
+        <label class="switch">
+          <input type="checkbox" class="calm-toggle" id="calm-setting" aria-describedby="calm-help">
+          <span class="switch-track" aria-hidden="true"></span>
+          <span class="switch-text">Calm mode</span>
+        </label>
+        <p class="setting-help" id="calm-help">Hides the countdown numbers and your live speed. The progress bars stay, so you still know how you're doing.</p>
+      </div>
+
+      <div class="preview" aria-hidden="true">
+        <p class="preview-label">How your typing will look</p>
+        <p class="preview-text"><span class="word"><span class="letter correct">e</span><span class="letter correct">a</span><span class="letter correct">s</span><span class="letter correct">y</span></span> <span class="word"><span class="letter correct">t</span><span class="letter correct">y</span><span class="letter correct">p</span><span class="letter wrong">i</span><span class="letter current">n</span><span class="letter">g</span></span> <span class="word"><span class="letter">t</span><span class="letter">e</span><span class="letter">s</span><span class="letter">t</span></span></p>
+        <p class="preview-key">Faded letters are still to come, solid letters are right, and <span class="preview-wrong">red, underlined letters</span> are mistakes. The highlighted letter is the next one to type.</p>
+      </div>
+    </section>
+  </main>
+
+  <p id="sr-status" class="visually-hidden" aria-live="polite"></p>
+
+  <dialog id="clear-dialog" class="dialog" aria-labelledby="clear-title" aria-describedby="clear-desc">
+    <h2 id="clear-title">Clear all results?</h2>
+    <p id="clear-desc">This deletes every saved test and puts your goal back to the start. You can't undo this.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-quiet" id="cancel-clear">Keep my history</button>
+      <button type="button" class="btn btn-danger-solid" id="confirm-clear">Clear history</button>
+    </div>
+  </dialog>
+</body>
+</html>
